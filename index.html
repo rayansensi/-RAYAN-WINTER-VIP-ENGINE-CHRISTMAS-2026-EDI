@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>RAYAN CHRISTMAS VIP PACK</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<style>
+:root{
+  --bg:#06101f;--panel:#0c1b30;--panel2:#10243d;
+  --cyan:#00eaff;--red:#ff3158;--gold:#ffd36a;
+  --white:#f4f8ff;--muted:#9db1ca;--green:#36e6a0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(circle at top,#142b49,#06101f 60%);
+  color:var(--white);font-family:Arial,sans-serif;min-height:100vh;
+}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.flake{position:absolute;top:-20px;color:#dffaff;opacity:.8;
+ animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+header,.wrap{position:relative;z-index:1}
+header{text-align:center;padding:28px 15px 15px}
+.logo{
+ display:inline-block;border:1px solid #00eaff88;border-radius:18px;
+ padding:12px 18px;background:#061629cc;box-shadow:0 0 25px #00eaff22
+}
+.logo h1{font-size:clamp(21px,5vw,34px);margin:0;color:var(--cyan);
+ letter-spacing:1px;text-shadow:0 0 14px #00eaff66}
+.logo p{margin:7px 0 0;color:var(--gold);font-size:12px;letter-spacing:3px}
+.wrap{width:min(960px,94%);margin:10px auto 60px}
+.panel{
+ background:linear-gradient(145deg,#10243ddd,#09182bdd);
+ border:1px solid #00eaff35;border-radius:18px;padding:20px;
+ margin:15px 0;box-shadow:0 12px 35px #0005
+}
+h2{font-size:19px;margin:0 0 14px;color:var(--cyan)}
+h3{font-size:16px;color:var(--gold)}
+input,select,button{
+ width:100%;padding:13px;border-radius:10px;border:1px solid #34516d;
+ background:#061426;color:white;font-size:15px;margin:6px 0;
+}
+button{background:linear-gradient(100deg,#007f9c,#00c8df);
+ border:0;color:#00121c;font-weight:bold;cursor:pointer}
+button.red{background:linear-gradient(100deg,#a81739,#ff3158);color:white}
+button.gold{background:linear-gradient(100deg,#b78322,#ffdf83);color:#251600}
+button.dark{background:#1b3450;color:white;border:1px solid #45627e}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stat{background:#07172a;border:1px solid #284562;padding:15px;border-radius:13px}
+.stat b{display:block;color:var(--gold);font-size:24px;margin-top:7px}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.notice{padding:12px;border-radius:10px;background:#112b42;color:#c9f7ff;
+ border:1px solid #00eaff44;margin:10px 0;font-size:13px}
+.error{color:#ff8098}.success{color:var(--green)}
+.keyrow{padding:13px;background:#07172a;border:1px solid #29445e;
+ border-radius:12px;margin:9px 0;overflow-wrap:anywhere}
+.keyrow button{width:auto;padding:8px 11px;margin:4px}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;
+ background:#153c50;color:#8df3ff;font-size:11px}
+hr{border:0;border-top:1px solid #29415b;margin:18px 0}
+footer{text-align:center;color:#718ba7;padding:20px;font-size:12px}
+.range{accent-color:var(--cyan);width:100%}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+ background:#102b40;border:1px solid var(--cyan);padding:12px 18px;
+ border-radius:12px;z-index:20;display:none;max-width:90%;text-align:center}
+.feature{padding:10px;background:#0a1c30;border-radius:9px;border:1px solid #203b56}
+.device{font-size:12px;color:#bdd0e5;line-height:1.7}
+</style>
+</head>
+
+<body>
+<div class="snow" id="snow"></div>
+
+<header>
+ <div class="logo">
+  <h1>❄ RAYAN CHRISTMAS VIP ❄</h1>
+  <p>PREMIUM SENSI PACK</p>
+ </div>
+ <p class="small">CREATED BY RAYAN SHEVON</p>
+</header>
+
+<main class="wrap">
+
+<section class="panel" id="loginPanel">
+ <h2>🔐 VIP ACCESS</h2>
+ <p class="small">Enter your Admin password or Customer VIP key.</p>
+ <input id="loginInput" type="password" placeholder="Admin password / VIP key"
+ autocomplete="off">
+ <button id="loginBtn" onclick="login()">UNLOCK ACCESS</button>
+ <p id="loginMessage" class="small"></p>
+ <div class="notice">
+  Admin: use your Firebase Authentication password.<br>
+  Customer: enter the VIP key provided by the Admin.
+ </div>
+</section>
+
+<section class="panel hidden" id="adminPanel">
+ <h2>👑 ADMIN CONTROL PANEL</h2>
+ <div class="grid">
+  <div class="stat">Total Keys<b id="totalKeys">0</b></div>
+  <div class="stat">Active Keys<b id="activeKeys">0</b></div>
+  <div class="stat">Claimed Devices<b id="claimedKeys">0</b></div>
+  <div class="stat">Revoked Keys<b id="revokedKeys">0</b></div>
+ </div>
+
+ <hr>
+ <h3>Generate VIP Keys</h3>
+ <div class="grid">
+  <button onclick="generateKey(3)">GENERATE 3 DAYS</button>
+  <button onclick="generateKey(7)">GENERATE 7 DAYS</button>
+  <button onclick="generateKey(30)">GENERATE 30 DAYS</button>
+ </div>
+ <div class="grid">
+  <div>
+   <label class="small">Custom duration (days)</label>
+   <input type="number" id="customDays" min="1" max="365" value="14">
+  </div>
+  <div style="display:flex;align-items:end">
+   <button class="gold" onclick="generateCustom()">CREATE CUSTOM KEY</button>
+  </div>
+ </div>
+
+ <div id="newKeyBox" class="notice hidden"></div>
+ <hr>
+ <h3>License Management</h3>
+ <button class="dark" onclick="loadAdminData()">↻ REFRESH DATA</button>
+ <div id="keyList"></div>
+ <button class="red" onclick="logout()">LOG OUT</button>
+</section>
+
+<section class="panel hidden" id="customerPanel">
+ <h2>🎄 CHRISTMAS VIP SENSI PACK</h2>
+ <div class="notice success" id="customerWelcome">VIP access unlocked.</div>
+ <div class="grid">
+  <div class="stat">Account Status<b class="success">ACTIVE</b></div>
+  <div class="stat">Time Remaining<b id="timeRemaining">--</b></div>
+ </div>
+ <hr>
+ <h3>🎯 Sensitivity Generator</h3>
+ <div class="grid">
+  <div>
+   <label class="small">Device platform</label>
+   <select id="platform">
+    <option>Android</option><option>iPhone / iOS</option>
+   </select>
+  </div>
+  <div>
+   <label class="small">Device model</label>
+   <input id="deviceModel" placeholder="e.g. iPhone 15 / Samsung A54">
+  </div>
+  <div>
+   <label class="small">Refresh rate</label>
+   <select id="refresh">
+    <option>60Hz</option><option>90Hz</option><option>120Hz</option>
+    <option>144Hz</option>
+   </select>
+  </div>
+  <div>
+   <label class="small">Play style</label>
+   <select id="playStyle">
+    <option>Balanced</option><option>Fast movement</option>
+    <option>Precision</option><option>Casual</option>
+   </select>
+  </div>
+ </div>
+
+ <div id="sliders"></div>
+ <button onclick="generateSensi()">✨ GENERATE MY SETTINGS</button>
+ <div id="sensiOutput" class="notice hidden"></div>
+ <button class="gold" onclick="copySensi()">COPY SETTINGS</button>
+
+ <hr>
+ <h3>❄ VIP Feature Pack</h3>
+ <div class="grid" id="featureGrid"></div>
+
+ <hr>
+ <h3>📱 Device Information</h3>
+ <div class="device" id="deviceInfo"></div>
+
+ <div class="notice">
+  This is a settings companion and visual guide. It does not modify Free Fire,
+  inject files, bypass game security, or guarantee gameplay results.
+ </div>
+ <button class="red" onclick="logout()">LOG OUT</button>
+</section>
+
+</main>
+<footer>RAYAN CHRISTMAS VIP PACK · RAYAN SHEVON · 2026</footer>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   FIREBASE CONFIGURATION
+   Replace the values below with your Firebase Web App config.
+========================================================= */
+const firebaseConfig = { apiKey: "AIzaSyB1Y2WiDdjYXPB4Z-yKNzitcKeG7SHhEaM",
+  authDomain: "rayanx-panel.firebaseapp.com",
+  databaseURL: "https://rayanx-panel-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "rayanx-panel",
+  storageBucket: "rayanx-panel.firebasestorage.app",
+  messagingSenderId: "386592667599",
+  appId: "1:386592667599:web:6479ed64c8a930139684ba",
+  measurementId: "G-ZKPQ5EQT0N"
+};
+
+/* Admin email is public. The password is NEVER stored here. */
+const ADMIN_EMAIL = "Rayanwhite.work@gmail.com";
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+let currentKey = null;
+let currentLicense = null;
+let currentOutput = "";
+let heartbeatTimer = null;
+let licenseListener = null;
+let claimListener = null;
+
+const $ = id => document.getElementById(id);
+const show = id => $(id).classList.remove("hidden");
+const hide = id => $(id).classList.add("hidden");
+
+function toast(message){
+ const el=$("toast");el.textContent=message;el.style.display="block";
+ setTimeout(()=>el.style.display="none",2600);
+}
+function message(text,isError=false){
+ $("loginMessage").textContent=text;
+ $("loginMessage").className="small "+(isError?"error":"success");
+}
+function randomPart(length=8){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ let out="";
+ const bytes=new Uint8Array(length);
+ crypto.getRandomValues(bytes);
+ bytes.forEach(b=>out+=chars[b%chars.length]);
+ return out;
+}
+function makeKey(days){
+ return "RXMAS-"+days+"D-"+randomPart(8);
+}
+function isAdmin(user){
+ return !!user && user.email && user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+}
+
+/* One login field: Admin password OR Customer VIP key. */
+async function login(){
+ const value=$("loginInput").value.trim();
+ if(!value){message("Please enter your password or VIP key.",true);return;}
+ $("loginBtn").disabled=true;
+ message("Checking access...");
+ try{
+  /* Try Admin Firebase Email/Password login first. */
+  try{
+   const result=await auth.signInWithEmailAndPassword(ADMIN_EMAIL,value);
+   if(isAdmin(result.user)){
+    openAdmin();
+    $("loginInput").value="";
+    return;
+   }
+   await auth.signOut();
+  }catch(adminError){
+   /* If admin login fails, continue as customer. */
+  }
+
+  /* Customer login uses anonymous Firebase Authentication. */
+  let user=auth.currentUser;
+  if(!user || isAdmin(user)){
+   await auth.signOut();
+   const result=await auth.signInAnonymously();
+   user=result.user;
+  }
+  await customerLogin(value,user);
+ }catch(err){
+  message(friendlyError(err),true);
+ }finally{
+  $("loginBtn").disabled=false;
+ }
+}
+
+function friendlyError(err){
+ if(err.code==="auth/operation-not-allowed")
+  return "Enable Anonymous and Email/Password sign-in in Firebase Authentication.";
+ if(err.code==="auth/network-request-failed")
+  return "Network error. Check your internet connection.";
+ return err.message || "Login failed.";
+}
+
+async function customerLogin(key,user){
+ const snap=await db.ref("licenses/"+key).get();
+ if(!snap.exists())throw new Error("Invalid VIP key.");
+ const license=snap.val();
+ if(license.revoked)throw new Error("This VIP key has been stopped.");
+ if(license.activated===false)throw new Error("This key is not activated.");
+
+ const now=Date.now();
+ let claimRef=db.ref("claims/"+key);
+ let claimSnap=await claimRef.get();
+ let claim=claimSnap.val();
+
+ if(!claim){
+  const newClaim={
+   uid:user.uid,
+   claimedAt:now,
+   expiresAt:now+(Number(license.days)*86400000),
+   lastSeen:now,
+   device:getDeviceInfo()
+  };
+  const result=await claimRef.transaction(existing=>{
+   if(existing===null)return newClaim;
+   return;
+  });
+  if(!result.committed && result.snapshot.val().uid!==user.uid)
+   throw new Error("This key is already locked to another device.");
+  claim=result.snapshot.val();
+ }else if(claim.uid!==user.uid){
+  throw new Error("This VIP key is already locked to another device.");
+ }
+
+ if(!claim.expiresAt || now>=claim.expiresAt)
+  throw new Error("This VIP key has expired.");
+
+ currentKey=key;
+ currentLicense=license;
+ openCustomer(claim);
+}
+
+function getDeviceInfo(){
+ const ua=navigator.userAgent||"Unknown";
+ let os="Unknown";
+ if(/iPhone|iPad|iPod/i.test(ua))os="iOS";
+ else if(/Android/i.test(ua))os="Android";
+ else if(/Windows/i.test(ua))os="Windows";
+ else if(/Mac OS/i.test(ua))os="macOS";
+ return {
+  os,
+  browser:ua,
+  screen:screen.width+" x "+screen.height,
+  language:navigator.language||"Unknown"
+ };
+}
+
+function openAdmin(){
+ hide("loginPanel");hide("customerPanel");show("adminPanel");
+ loadAdminData();
+}
+function openCustomer(claim){
+ hide("loginPanel");hide("adminPanel");show("customerPanel");
+ $("customerWelcome").textContent="VIP unlocked · "+currentKey;
+ const info=getDeviceInfo();
+ $("deviceInfo").textContent=
+  "Platform: "+info.os+" | Screen: "+info.screen+
+  " | Language: "+info.language+
+  " | Browser: "+info.browser;
+ startCustomerMonitoring();
+ buildSliders();
+ buildFeatures();
+ updateRemaining(claim.expiresAt);
+}
+
+function startCustomerMonitoring(){
+ stopMonitoring();
+ const claimRef=db.ref("claims/"+currentKey);
+ const licenseRef=db.ref("licenses/"+currentKey);
+ const uid=auth.currentUser.uid;
+
+ const heartbeat=async()=>{
+  const snap=await claimRef.get();
+  if(!snap.exists()||snap.val().uid!==uid){
+   alert("Device access was reset. Please log in again.");
+   logout();return;
+  }
+  await claimRef.update({lastSeen:Date.now(),device:getDeviceInfo()});
+  if(Date.now()>=Number(snap.val().expiresAt)){
+   alert("Your VIP key has expired.");logout();
+  }
+ };
+ heartbeat();
+ heartbeatTimer=setInterval(heartbeat,45000);
+
+ licenseListener=licenseRef.on("value",snap=>{
+  const v=snap.val();
+  if(!v||v.revoked||v.activated===false){
+   alert("Your VIP access has been stopped by Admin.");
+   logout();
+  }
+ });
+ claimListener=claimRef.on("value",snap=>{
+  const v=snap.val();
+  if(!v||v.uid!==uid){
+   alert("Your device access is no longer valid.");
+   logout();
+  }else updateRemaining(v.expiresAt);
+ });
+}
+function stopMonitoring(){
+ if(heartbeatTimer)clearInterval(heartbeatTimer);
+ heartbeatTimer=null;
+ if(currentKey){
+  if(licenseListener)db.ref("licenses/"+currentKey).off("value",licenseListener);
+  if(claimListener)db.ref("claims/"+currentKey).off("value",claimListener);
+ }
+ licenseListener=null;claimListener=null;
+}
+function updateRemaining(expiry){
+ const ms=Number(expiry)-Date.now();
+ if(ms<=0){$("timeRemaining").textContent="Expired";return;}
+ const d=Math.floor(ms/86400000);
+ const h=Math.floor(ms%86400000/3600000);
+ const m=Math.floor(ms%3600000/60000);
+ $("timeRemaining").textContent=d+"d "+h+"h "+m+"m";
+}
+
+/* ADMIN FUNCTIONS */
+async function requireAdmin(){
+ const user=auth.currentUser;
+ if(!isAdmin(user))throw new Error("Admin authentication required.");
+ return user;
+}
+async function generateKey(days){
+ try{
+  await requireAdmin();
+  days=Number(days);
+  if(!Number.isInteger(days)||days<1||days>365)
+   throw new Error("Duration must be between 1 and 365 days.");
+  const key=makeKey(days);
+  await db.ref("licenses/"+key).set({
+   days,createdAt:Date.now(),createdBy:auth.currentUser.uid,
+   activated:true,revoked:false
+  });
+  $("newKeyBox").innerHTML="<b>NEW VIP KEY</b><br>"+key+
+   "<br><button onclick=\"copyText('"+key+"')\">COPY KEY</button>";
+  show("newKeyBox");
+  toast("VIP key created.");
+  loadAdminData();
+ }catch(e){toast(e.message);}
+}
+function generateCustom(){
+ const days=Number($("customDays").value);
+ generateKey(days);
+}
+async function loadAdminData(){
+ try{
+  await requireAdmin();
+  const [licensesSnap,claimsSnap]=await Promise.all([
+   db.ref("licenses").get(),db.ref("claims").get()
+  ]);
+  const licenses=licensesSnap.val()||{};
+  const claims=claimsSnap.val()||{};
+  const keys=Object.keys(licenses);
+  let active=0,claimed=0,revoked=0;
+  keys.forEach(k=>{
+   if(licenses[k].revoked)revoked++;
+   else if(licenses[k].activated!==false)active++;
+   if(claims[k])claimed++;
+  });
+  $("totalKeys").textContent=keys.length;
+  $("activeKeys").textContent=active;
+  $("claimedKeys").textContent=claimed;
+  $("revokedKeys").textContent=revoked;
+
+  $("keyList").innerHTML="";
+  keys.reverse().forEach(key=>{
+   const l=licenses[key],c=claims[key];
+   const remaining=c?Math.max(0,Number(c.expiresAt)-Date.now()):0;
+   const status=l.revoked?"REVOKED":(remaining===0&&c?"EXPIRED":
+    (c?"CLAIMED":"AVAILABLE"));
+   const card=document.createElement("div");
+   card.className="keyrow";
+   const title=document.createElement("b");
+   title.textContent=key;
+   const details=document.createElement("div");
+   details.className="device";
+   details.textContent="Duration: "+l.days+" days | Status: "+status+
+    (c?" | Device UID: "+c.uid+" | OS: "+(c.device?.os||"Unknown")+
+    " | Screen: "+(c.device?.screen||"Unknown")+
+    " | Last seen: "+new Date(c.lastSeen||0).toLocaleString():" | Not claimed");
+   card.append(title,details);
+
+   const copy=document.createElement("button");
+   copy.textContent="COPY";
+   copy.onclick=()=>copyText(key);
+   card.append(copy);
+
+   const toggle=document.createElement("button");
+   toggle.className="dark";
+   toggle.textContent=l.revoked?"ACTIVATE":"STOP / REVOKE";
+   toggle.onclick=()=>setRevoked(key,!l.revoked);
+   card.append(toggle);
+
+   const reset=document.createElement("button");
+   reset.className="gold";
+   reset.textContent="RESET DEVICE";
+   reset.onclick=()=>resetDevice(key);
+   card.append(reset);
+
+   const del=document.createElement("button");
+   del.className="red";
+   del.textContent="DELETE";
+   del.onclick=()=>deleteKey(key);
+   card.append(del);
+   $("keyList").append(card);
+  });
+ }catch(e){toast(e.message);}
+}
+async function setRevoked(key,value){
+ try{
+  await requireAdmin();
+  await db.ref("licenses/"+key+"/revoked").set(value);
+  toast(value?"Key stopped.":"Key activated.");
+  loadAdminData();
+ }catch(e){toast(e.message);}
+}
+async function resetDevice(key){
+ try{
+  await requireAdmin();
+  if(!confirm("Reset device lock for "+key+"? Remaining time will be preserved."))return;
+  await db.ref("claims/"+key).remove();
+  toast("Device lock reset. The next login will claim this key.");
+  loadAdminData();
+ }catch(e){toast(e.message);}
+}
+async function deleteKey(key){
+ try{
+  await requireAdmin();
+  if(!confirm("Permanently delete this VIP key and its device claim?"))return;
+  await Promise.all([
+   db.ref("licenses/"+key).remove(),
+   db.ref("claims/"+key).remove()
+  ]);
+  toast("Key deleted.");
+  loadAdminData();
+ }catch(e){toast(e.message);}
+}
+
+/* CUSTOMER SENSITIVITY COMPANION */
+const sliderNames=["General","Red Dot","2x Scope","4x Scope","Sniper Scope","Free Look"];
+function buildSliders(){
+ $("sliders").innerHTML="";
+ sliderNames.forEach((name,i)=>{
+  const div=document.createElement("div");
+  div.innerHTML='<label class="small">'+name+
+   ' <b id="val'+i+'">100</b></label>'+
+   '<input class="range" type="range" min="0" max="200" value="100" id="s'+i+
+   '" oninput="document.getElementById(\\'val'+i+'\\').textContent=this.value">';
+  $("sliders").append(div);
+ });
+}
+function generateSensi(){
+ const vals=sliderNames.map((_,i)=>Number($("s"+i).value));
+ const platform=$("platform").value;
+ const model=$("deviceModel").value||"Your device";
+ const refresh=$("refresh").value;
+ const style=$("playStyle").value;
+ currentOutput=
+  "RAYAN CHRISTMAS VIP SENSI PACK\\n"+
+  "Device: "+model+" ("+platform+")\\nRefresh: "+refresh+
+  "\\nPlay style: "+style+"\\n"+
+  sliderNames.map((n,i)=>n+": "+vals[i]).join("\\n")+
+  "\\n\\nThese are suggested starting values. Adjust gradually to your comfort.";
+ $("sensiOutput").textContent=currentOutput;
+ show("sensiOutput");
+}
+function copySensi(){
+ if(!currentOutput){toast("Generate settings first.");return;}
+ copyText(currentOutput);
+}
+function copyText(text){
+ if(navigator.clipboard&&window.isSecureContext){
+  navigator.clipboard.writeText(text).then(()=>toast("Copied!"))
+   .catch(()=>fallbackCopy(text));
+ }else fallbackCopy(text);
+}
+function fallbackCopy(text){
+ const area=document.createElement("textarea");
+ area.value=text;document.body.append(area);area.select();
+ document.execCommand("copy");area.remove();toast("Copied!");
+}
+const features=[
+ "Christmas Sensi Generator","Device Profile Guide","Touch Response Tips",
+ "HUD Layout Ideas","Aim Practice Guide","Drag Control Guide",
+ "Scope Sensitivity Guide","General Sensitivity","Red Dot Settings",
+ "2x Scope Settings","4x Scope Settings","Sniper Scope Guide",
+ "Free Look Guide","Android Setup Tips","iOS Setup Tips",
+ "Refresh Rate Guide","Performance Checklist","Graphics Guide",
+ "Battery Care Tips","Storage Cleanup Guide","Network Stability Tips",
+ "Ping Troubleshooting","Control Customization","Training Routine",
+ "Practice Tracker","Beginner Guide","Advanced Guide","Balanced Profile",
+ "Precision Profile","Fast Movement Profile","Casual Profile",
+ "Device Compatibility Notes","Screen Size Guide","Touch Calibration Tips",
+ "Safe Settings Backup","Settings Copy Tool","Settings Reset Guide",
+ "Sensitivity Basics","HUD Spacing Tips","Fire Button Placement Guide",
+ "Movement Practice","Scope Control Practice","Tracking Practice",
+ "Reaction Practice","Training Ground Routine","Daily Practice Plan",
+ "Game Update Checklist","Device Restart Reminder","Background App Tips",
+ "Christmas VIP Dashboard","Rayan Support"
+];
+function buildFeatures(){
+ $("featureGrid").innerHTML="";
+ features.forEach((f,i)=>{
+  const div=document.createElement("div");
+  div.className="feature";
+  div.innerHTML='<span class="pill">VIP '+String(i+1).padStart(2,"0")+
+   '</span><p>'+f+'</p>';
+  $("featureGrid").append(div);
+ });
+}
+
+/* LOGOUT */
+async function logout(){
+ stopMonitoring();
+ currentKey=null;currentLicense=null;currentOutput="";
+ try{await auth.signOut();}catch(e){}
+ hide("adminPanel");hide("customerPanel");show("loginPanel");
+ $("loginInput").value="";
+ $("loginMessage").textContent="";
+}
+
+/* SNOW EFFECT */
+(function snowfall(){
+ const box=$("snow");
+ for(let i=0;i<45;i++){
+  const f=document.createElement("div");
+  f.className="flake";f.textContent="❄";
+  f.style.left=Math.random()*100+"%";
+  f.style.animationDuration=(7+Math.random()*12)+"s";
+  f.style.animationDelay=(-Math.random()*15)+"s";
+  f.style.fontSize=(8+Math.random()*15)+"px";
+  box.append(f);
+ }
+})();
+
+/* Keep an already signed-in Admin from being mistaken for a customer. */
+auth.onAuthStateChanged(user=>{
+ if(user&&isAdmin(user)){
+  openAdmin();
+ }
+});
+</script>
+</body>
+</html>
