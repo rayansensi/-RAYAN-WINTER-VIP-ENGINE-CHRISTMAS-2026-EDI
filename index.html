@@ -527,9 +527,6 @@ function randomCode(len){
 
 /* =========================================================
    WORLDWIDE PHONE HARDWARE DATABASE (APPLE + ALL ANDROID)
-   hz: Screen Refresh Rate | touch: Touch Sampling | dpi: Optimal Auto DPI
-   tier: 1=Standard/Budget, 2=Mid-Range/Fast, 3=Flagship/Pro Gaming
-   size: 'S'=Compact, 'M'=Standard, 'L'=Large/Ultra/Pro Max
 ========================================================= */
 const PHONE_DB = {
   "Apple (iPhone & iPad)": {
@@ -592,7 +589,7 @@ const PHONE_DB = {
       { name: "Galaxy A26 / A25 / A24", hz: 120, touch: 180, dpi: "Auto (490 DPI)", tier: 2, size: "M" },
       { name: "Galaxy A16 / A15 / A14 (4G/5G)", hz: 90, touch: 180, dpi: "Auto (480 DPI)", tier: 1, size: "M" },
       { name: "Galaxy A13 / A12 / A23 / A32", hz: 90, touch: 120, dpi: "Auto (460 DPI)", tier: 1, size: "M" },
-      { name: "Galaxy A06 / A05s / A05 / A04 / A03", hz: 60, touch: 120, dpi: "Auto (440 DPI)", tier: 1, size: "M" },
+      { name: "Galaxy A07 / A06 / A05s / A05 / A04 / A03", hz: 90, touch: 180, dpi: "Auto (460 DPI)", tier: 1, size: "M" },
       { name: "Galaxy M55 / M54 / M34 / M14 5G", hz: 120, touch: 240, dpi: "Auto (510 DPI)", tier: 2, size: "L" },
       { name: "Galaxy Z Fold 6 / 5 / Z Flip 6 / 5", hz: 120, touch: 240, dpi: "Auto (560 DPI)", tier: 3, size: "L" }
     ]
@@ -1060,7 +1057,6 @@ function buildSliders(){
 
 function initPhoneSelector(){
   populateBrands();
-  /* Auto-detect user's current OS if possible */
   const ua = navigator.userAgent || "";
   if(/iPhone|iPad|iPod/i.test(ua)){
     $("platformSelect").value = "Apple";
@@ -1100,21 +1096,18 @@ function populateModels(){
   applyRealDeviceSensitivity();
 }
 
-/* Calculates authentic, deterministic sensitivity based on real hardware specs */
 function calculateRealSensitivity(brand, spec){
   const isApple = PHONE_DB[brand].os === "Apple";
-  /* Model signature offset so every phone model gets its unique calibrated curve */
   let hash = 0;
   for(let i = 0; i < spec.name.length; i++){
     hash = ((hash << 5) - hash) + spec.name.charCodeAt(i);
     hash |= 0;
   }
-  const microTune = Math.abs(hash) % 5; // 0..4 fine calibration
+  const microTune = Math.abs(hash) % 5;
 
   let general, redDot, scope2x, scope4x, sniper, freeLook, fireBtn;
 
   if(isApple){
-    /* iOS has ultra-low touch latency & high acceleration curve */
     const proMotion = spec.hz >= 120;
     general  = proMotion ? (174 + microTune) : (184 + microTune);
     redDot   = proMotion ? (166 + microTune) : (175 + microTune);
@@ -1124,7 +1117,6 @@ function calculateRealSensitivity(brand, spec){
     freeLook = 142 + microTune;
     fireBtn  = spec.size === "S" ? 48 : (spec.size === "L" ? 41 : 44);
   } else {
-    /* Android touch response scales with Refresh Rate (Hz) & Touch Sampling */
     if(spec.hz >= 144){
       general  = 176 + microTune;
       redDot   = 168 + microTune;
@@ -1147,7 +1139,6 @@ function calculateRealSensitivity(brand, spec){
       sniper   = 120 + microTune;
       freeLook = 158 + microTune;
     } else {
-      /* 60Hz Standard Android needs higher drag curve to prevent chest-lock */
       general  = 194 + (microTune % 4);
       redDot   = 186 + (microTune % 4);
       scope2x  = 178 + (microTune % 4);
@@ -1343,7 +1334,7 @@ function logoutAll(){
 ========================================================= */
 $("loginBtn").onclick = handleLogin;
 $("loginInput").addEventListener("keydown", e => { if(e.key === "Enter") handleLogin(); });
-$("buyBtn").onclick = () => window.open("https://wa.me/94755016818?text=Hi%20Rayan,%20I%20want%20to%20buy%20RAYAN%20CHRISTMAS%20VIP%20PACK%20Key", "_blank");
+$("buyBtn").onclick = () => window.open("https://wa.me/94766667855?text=Hi%20Rayan,%20I%20want%20to%20buy%20RAYAN%20CHRISTMAS%20VIP%20PACK%20Key", "_blank");
 
 $("gen3Btn").onclick = () => createKey(3);
 $("gen7Btn").onclick = () => createKey(7);
